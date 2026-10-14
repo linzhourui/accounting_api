@@ -1,0 +1,26 @@
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# python缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# IDE配置
+.idea/
+.vscode/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+*.db
+
+# 临时文件
+*.log
+*.tmp
+
+# 测试与工具缓存
+.pytest_cache/
+.mypy_cache/

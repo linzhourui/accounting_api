@@ -10,8 +10,10 @@ SQL语句  | 就是字符串    |
 流程：连接-执行SQL语句-提交-关闭连接
 """
 import sqlite3
+from pathlib import Path
 
-DB_PATH = "accounting.db"# 本项目的数据库名为accounting.db,本数据库项目只需要一个数据库
+DB_PATH = Path(__file__).parent.parent / "accounting.db"
+# 本项目的数据库名为accounting.db,本数据库项目只需要一个数据库
 
 def init_db():# 初始化
     conn = sqlite3.connect(DB_PATH)# 连接

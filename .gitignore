@@ -12,7 +12,7 @@ __pycache__/
 .idea/
 .vscode/
 
-# 系统文件
+# 系统文件，生成的本地数据库文件也应当排除
 .DS_Store
 Thumbs.db
 *.db

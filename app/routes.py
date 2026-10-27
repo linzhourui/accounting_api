@@ -4,16 +4,18 @@
 sqlite3和
 
 """
+from typing import List
+
 from fastapi import APIRouter,HTTPException
 # app文件夹下model文件中编写的校验
 from app.models import RecordCreate,RecordResponse
 # 根据
 from app.database import get_connection
-
+# 将api路由注册到router对象下
 router = APIRouter()
 
-# 对请求post进行数据校验，并根据
-@router.post("/record/create", response_model=RecordResponse)
+# 对请求post进行数据校验，并根据提交内容进行记录
+@router.post("/records", response_model=RecordResponse)
 def create_record(record: RecordCreate):
     conn = get_connection()# 校验通过后连接对应数据库
     try:
@@ -42,9 +44,42 @@ def create_record(record: RecordCreate):
 
     finally:
         conn.close()
+# 查询所有账目
+@router.get("/records", response_model=List[RecordResponse])
+def list_records():
+    """查询所有账目"""
+    conn = get_connection()
+    try:
+        # 1.执行查询
+        cursor = conn.execute(
+            "SELECT * FROM records ORDER BY amount DESC, id DESC",
+        )
+        # 2.对所有结果进行提取(fetch)
+        rows = cursor.fetchall()
 
+        # 3.直接返回，Fastapi会对返回 RecordResponse自动把
+        return rows
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        conn.close()
 
+# 对单条账目进行查询
+@router.get("/records/{id}", response_model=RecordResponse)
+def get_record(record_id: int):
+    conn = get_connection()
+    try:
+        cursor = conn.execute(
+            "SELECT * FROM records WHERE id = ?",
+            (record_id,)
+        )
+        row = cursor.fetchone()# fetchone方法本身不检测对象是否存在
+        if row is None:
+            raise HTTPException(status_code=404, detail="record not found")
+        return row
 
-
-
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        conn.close()
 

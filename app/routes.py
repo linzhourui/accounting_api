@@ -37,6 +37,8 @@ def create_record(record: RecordCreate):
             note=record.note,
             date=record.date
         )
+    except HTTPException :
+        raise
     except Exception as e:
         # 打包一个HTTPException的报错状态包给__前端__，返回内容str(e)
         # HTTPException提供status状态码，后跟详细内容
@@ -59,13 +61,15 @@ def list_records():
 
         # 3.直接返回，Fastapi会对返回 RecordResponse自动把
         return rows
+    except HTTPException :
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     finally:
         conn.close()
 
 # 对单条账目进行查询
-@router.get("/records/{id}", response_model=RecordResponse)
+@router.get("/records/{record_id}", response_model=RecordResponse)
 def get_record(record_id: int):
     conn = get_connection()
     try:
@@ -77,9 +81,59 @@ def get_record(record_id: int):
         if row is None:
             raise HTTPException(status_code=404, detail="record not found")
         return row
-
+    except HTTPException :
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     finally:
         conn.close()
+
+@ router.delete("/records/{record_id}")# 不需要返回删除内容格式，因此只需要设定url即可，不需要model
+def delete_record(record_id: int):
+    conn = get_connection()# 连接
+    try:
+        # DELETE是否存在检索判断？无
+        cursor = conn.execute(
+            "DELETE FROM records WHERE id = ?",
+            (record_id,)
+        )
+        if cursor.rowcount == 0:# 对象未找到
+            raise HTTPException(status_code=404, detail="未找到要删除的对象")
+        conn.commit()
+        return {"message": f"成功删除ID为{record_id}的记录"}
+    except HTTPException  :
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        conn.close()
+
+@ router.put("/records/{record_id}", response_model=RecordResponse)
+def put_record(record_id: int, record: RecordCreate):# 提交对应id及修改后的数据
+    conn = get_connection()
+    try:
+        cursor = conn.execute(
+            "UPDATE records SET amount = ?,category = ?, note = ?,date = ? WHERE id = ?",
+            (record.amount, record.category, record.note, record.date, record_id)
+        )
+        # 检查目标id是否为空
+        if cursor.rowcount == 0:
+            raise HTTPException(status_code=404,detail="未找到要更新的对象")
+
+        conn.commit()
+
+        return RecordResponse(
+            id=record_id,
+            amount=record.amount,
+            category=record.category,
+            note=record.note,
+            date=record.date,
+        )
+    except HTTPException :
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        conn.close()
+
 

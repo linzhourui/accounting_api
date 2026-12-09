@@ -7,7 +7,7 @@ from app.database import init_db
 from app.routes import router
 
 # 1. 实例化 FastAPI，fastapi默认在main文件启动
-app = FastAPI(title="记账 API")
+app = FastAPI()
 
 # 2. 启动时自动建表
 init_db()

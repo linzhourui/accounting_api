@@ -10,7 +10,8 @@ model层面用于对前后端交流内容格式进行定义
 后端应回应内容有id：创建后生成,数目,分类,备注,日期
 
 """
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
+
 
 # 接收前端发来的信息
 class RecordCreate(BaseModel):
@@ -24,6 +25,7 @@ class RecordCreate(BaseModel):
 
 # 对前端信息进行响应
 class RecordResponse(BaseModel):
+
     id:int
     amount:float
     category:str

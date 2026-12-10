@@ -59,8 +59,9 @@ def list_records():
         # 2.对所有结果进行提取(fetch)
         rows = cursor.fetchall()
 
-        # 3.直接返回，Fastapi会对返回 RecordResponse自动把
-        return rows
+        # 3.对返回 RecordResponse进行字典格式化，这一步如果只是用直接返回似乎会出问题
+        return [dict(rows)for rows in rows]
+
     except HTTPException :
         raise
     except Exception as e:

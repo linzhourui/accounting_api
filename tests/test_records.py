@@ -13,7 +13,7 @@ client = TestClient(app)
 
 def test_crud_lifecycle():
     # 1. 测试新建 (POST)
-    response = client.post("/record/create", json={
+    response = client.post("/records", json={
         "amount": 100.5,
         "category": "测试",
         "note": "自动化测试",
@@ -60,15 +60,14 @@ def test_crud_lifecycle():
     # TODO: 断言状态码 200
     response = client.delete(f"/records/{record_id}")
     assert response.status_code == 200
+
     # 5. 再次查询，确认真的删了 (GET)
     # TODO: 再次请求列表
-
+    # 说真的，这边路径为啥是 /records/ 而不是 /records/{record_id} 我不理解
+    # 答：因为ai抽风了，就是record_id ，要对自己的判断自信啊bro
     response = client.get(f"/records/{record_id}")
-    assert response.status_code == 200
+    assert response.status_code == 404
+    assert response.json()["detail"] == "record not found"
 
-    # TODO: 断言列表里不存在刚才的 record_id
-    final_list = response.json()
-    final_id = [r[id] for r in final_list]
-    assert record_id not in final_id
 
 
